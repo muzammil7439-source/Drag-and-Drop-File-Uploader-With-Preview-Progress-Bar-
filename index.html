@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Drag & Drop File Uploader</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 min-h-screen flex items-center justify-center p-6">
+
+  <div class="w-full max-w-md bg-white shadow-xl rounded-xl p-6">
+
+    <!-- Title -->
+    <h2 class="text-2xl font-bold text-center mb-4 text-indigo-600">
+      Drag & Drop File Uploader
+    </h2>
+
+    <!-- Drop Area -->
+    <div id="dropArea"
+         class="border-2 border-dashed border-indigo-400 rounded-lg p-8 text-center cursor-pointer transition hover:bg-indigo-50">
+
+      <p class="text-gray-500">Drag & Drop your file here</p>
+      <p class="text-gray-400 text-sm">or click to upload</p>
+
+      <input id="fileInput" type="file" class="hidden" />
+    </div>
+
+    <!-- Preview -->
+    <div id="previewContainer" class="mt-4 hidden">
+      <h3 class="text-gray-700 font-semibold mb-2">Preview:</h3>
+      <img id="previewImage" src="" class="w-full h-auto rounded-lg shadow" />
+    </div>
+
+    <!-- Progress Bar -->
+    <div id="progressContainer" class="mt-4 hidden">
+      <div class="w-full bg-gray-200 rounded-full h-4">
+        <div id="progressBar" class="bg-indigo-600 h-4 rounded-full text-center text-xs text-white"
+             style="width: 0%">0%</div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const dropArea = document.getElementById("dropArea");
+    const fileInput = document.getElementById("fileInput");
+    const previewContainer = document.getElementById("previewContainer");
+    const previewImage = document.getElementById("previewImage");
+    const progressContainer = document.getElementById("progressContainer");
+    const progressBar = document.getElementById("progressBar");
+
+    // Highlight drag area
+    ["dragenter", "dragover"].forEach(eventName => {
+      dropArea.addEventListener(eventName, (e) => {
+        e.preventDefault();
+        dropArea.classList.add("bg-indigo-100");
+      });
+    });
+
+    ["dragleave", "drop"].forEach(eventName => {
+      dropArea.addEventListener(eventName, (e) => {
+        e.preventDefault();
+        dropArea.classList.remove("bg-indigo-100");
+      });
+    });
+
+    dropArea.addEventListener("click", () => fileInput.click());
+
+    dropArea.addEventListener("drop", (e) => {
+      const file = e.dataTransfer.files[0];
+      handleFile(file);
+    });
+
+    fileInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      handleFile(file);
+    });
+
+    function handleFile(file) {
+      if (!file) return;
+
+      // Preview for images only
+      if (file.type.startsWith("image/")) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          previewImage.src = reader.result;
+          previewContainer.classList.remove("hidden");
+        };
+        reader.readAsDataURL(file);
+      }
+
+      uploadFile(file);
+    }
+
+    function uploadFile(file) {
+      progressContainer.classList.remove("hidden");
+      let progress = 0;
+
+      const uploading = setInterval(() => {
+        progress += 5;
+        if (progress >= 100) {
+          progress = 100;
+          clearInterval(uploading);
+        }
+
+        progressBar.style.width = progress + "%";
+        progressBar.innerText = progress + "%";
+
+      }, 100); // Fake upload progress
+    }
+  </script>
+
+</body>
+</html>
+
